@@ -14,3 +14,14 @@ button,input{font:inherit}.app-shell{min-height:100vh;display:flex}.sidebar{widt
 .avatar3d{position:relative;z-index:1;width:100%;height:430px;max-width:520px;cursor:grab;touch-action:pan-y}
 .avatar3d:active{cursor:grabbing}.avatar3d canvas{display:block;width:100%;height:100%}
 @media(max-width:700px){.avatar3d{height:390px;max-width:420px}}
+
+/* v0.4.0 — permission-based camera preview and face landmarks */
+.camera-panel h3{margin-bottom:12px}.camera-preview{height:150px;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#1c102a,#090610);border:1px solid #66328b}
+.camera-preview video,.camera-preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+.camera-preview video.visible{display:block}.camera-preview canvas.visible{display:block}.camera-preview .overlay{pointer-events:none}
+.camera-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#a98bbd;font-size:10px}
+.camera-live{position:absolute;top:8px;left:8px;padding:4px 7px;border-radius:7px;background:#150b20dd;color:#ff9be9;font-size:9px;z-index:2}
+.camera-live i,.camera-status b.on{display:inline-block;background:#54f5a7;border-radius:50%;width:7px;height:7px;margin-right:5px}
+.camera-status{display:flex;align-items:center;gap:7px;margin:10px 0;color:#cdb7dc;font-size:10px}.camera-status svg{color:#e18bff}.camera-status b{margin-left:auto;color:#9e8cad;font-size:8px;letter-spacing:.5px}.camera-status b.on{width:auto;height:auto;background:transparent;color:#69f5b3;margin:0}
+.camera-toggle{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid #a34cda;background:linear-gradient(100deg,#7020a8,#3c155b);color:white;font-size:10px;cursor:pointer}
+.camera-error{color:#ff9cae;font-size:10px;line-height:1.4}.privacy-note{display:flex;gap:5px;align-items:flex-start;color:#a9d8c0;font-size:9px;line-height:1.4;margin:10px 0 5px}.privacy-note svg{flex-shrink:0}

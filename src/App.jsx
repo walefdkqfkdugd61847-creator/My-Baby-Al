@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Avatar3D from './Avatar3D.jsx';
+import CameraPanel from './CameraPanel.jsx';
 import { Home, MessageCircle, Smile, Box, Settings, Brain, Info, Camera, Mic, Volume2, Gift, Heart, Send, Sparkles, Menu } from 'lucide-react';
 
 const moods = [
@@ -59,12 +60,7 @@ export default function App() {
             <h3><Sparkles size={17}/> Try a reaction</h3>
             <div className="mood-grid">{moods.map(item => <button key={item.name} className="mood-choice" onClick={() => setMood(item)}><span>{item.emoji}</span>{item.name}</button>)}</div>
           </article>
-          <article className="panel toggles">
-            <h3><Camera size={17}/> Live features</h3>
-            <button onClick={() => setCameraOn(!cameraOn)}><Camera size={17}/> Camera preview <b className={cameraOn ? 'on' : ''}>{cameraOn ? 'ON' : 'OFF'}</b></button>
-            <button onClick={() => setVoiceOn(!voiceOn)}><Mic size={17}/> Voice mode <b className={voiceOn ? 'on' : ''}>{voiceOn ? 'ON' : 'OFF'}</b></button>
-            <small className="muted">These are interface toggles in this starter build.</small>
-          </article>
+          <CameraPanel />
         </div>
 
         <section className="stage">
