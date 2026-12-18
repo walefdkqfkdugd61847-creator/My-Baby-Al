@@ -55,3 +55,14 @@ button,input{font:inherit}.app-shell{min-height:100vh;display:flex}.sidebar{widt
   .camera-panel { width: 100%; }
   .camera-preview { min-height: 170px; }
 }
+
+
+/* v0.5.2 — isolate camera preview from the 3D stage */
+.camera-panel { position: relative; isolation: isolate; min-width: 0; }
+.camera-preview { position: relative; width: 100%; height: 170px; background: #10091a; overflow: hidden; }
+.camera-preview video.visible { display: block !important; }
+.camera-preview canvas.visible { display: block !important; }
+.camera-preview video { z-index: 1; }
+.camera-preview canvas { z-index: 2; }
+.camera-preview .camera-live { z-index: 3; }
+.camera-error { overflow-wrap: anywhere; }

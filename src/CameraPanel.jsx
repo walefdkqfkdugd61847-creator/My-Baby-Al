@@ -10,20 +10,21 @@ export default function CameraPanel({ onFacePose }) {
   const rafRef = useRef(0);
   const sessionRef = useRef(0);
   const lastDetectRef = useRef(0);
+  const lastPoseSentRef = useRef(0);
+
   const [enabled, setEnabled] = useState(false);
   const [starting, setStarting] = useState(false);
   const [status, setStatus] = useState('Camera is off');
   const [faceFound, setFaceFound] = useState(false);
   const [error, setError] = useState('');
+  const [trackingAvailable, setTrackingAvailable] = useState(false);
 
   useEffect(() => {
     return () => {
       sessionRef.current += 1;
       cancelAnimationFrame(rafRef.current);
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-        streamRef.current = null;
-      }
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
       landmarkerRef.current?.close();
       landmarkerRef.current = null;
       if (videoRef.current) videoRef.current.srcObject = null;
@@ -35,10 +36,8 @@ export default function CameraPanel({ onFacePose }) {
     cancelAnimationFrame(rafRef.current);
     rafRef.current = 0;
 
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-    }
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    streamRef.current = null;
 
     if (videoRef.current) {
       videoRef.current.pause();
@@ -49,14 +48,12 @@ export default function CameraPanel({ onFacePose }) {
     landmarkerRef.current = null;
 
     const canvas = canvasRef.current;
-    if (canvas) {
-      const ctx = canvas.getContext('2d');
-      ctx?.clearRect(0, 0, canvas.width, canvas.height);
-    }
+    canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
 
     setEnabled(false);
     setStarting(false);
     setFaceFound(false);
+    setTrackingAvailable(false);
     setError('');
     setStatus('Camera is off');
     onFacePose?.(null);
@@ -70,13 +67,14 @@ export default function CameraPanel({ onFacePose }) {
     setError('');
     setStarting(true);
     setFaceFound(false);
+    setTrackingAvailable(false);
     setStatus('Requesting camera permission…');
 
     let stream;
 
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Camera access requires HTTPS or localhost in a supported browser.');
+        throw new Error('Camera requires HTTPS and a supported browser.');
       }
 
       stream = await navigator.mediaDevices.getUserMedia({
@@ -85,7 +83,7 @@ export default function CameraPanel({ onFacePose }) {
           facingMode: 'user',
           width: { ideal: 640 },
           height: { ideal: 480 },
-          frameRate: { ideal: 24, max: 30 }
+          frameRate: { ideal: 20, max: 24 }
         }
       });
 
@@ -96,7 +94,7 @@ export default function CameraPanel({ onFacePose }) {
 
       streamRef.current = stream;
       const video = videoRef.current;
-      if (!video) throw new Error('Camera preview could not be initialized.');
+      if (!video) throw new Error('Camera preview element was not found.');
 
       video.srcObject = stream;
       video.muted = true;
@@ -105,65 +103,55 @@ export default function CameraPanel({ onFacePose }) {
 
       if (sessionRef.current !== session) return;
 
-      // Show the live preview immediately; landmark model loading happens after.
+      // Camera preview is independent from AI model initialization.
       setEnabled(true);
-      setStatus('Camera connected · loading face tracker…');
-
-      const vision = await FilesetResolver.forVisionTasks(
-        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm'
-      );
-
-      if (sessionRef.current !== session) return;
-
-      const modelOptions = {
-        baseOptions: {
-          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-          delegate: 'GPU'
-        },
-        runningMode: 'VIDEO',
-        numFaces: 1
-      };
+      setStarting(false);
+      setStatus('Camera connected · preparing face tracking…');
 
       try {
-        landmarkerRef.current = await FaceLandmarker.createFromOptions(vision, modelOptions);
-      } catch (gpuError) {
-        // Some mobile browsers/devices cannot initialize the GPU delegate.
-        landmarkerRef.current = await FaceLandmarker.createFromOptions(vision, {
-          ...modelOptions,
+        const vision = await FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+        );
+
+        if (sessionRef.current !== session) return;
+
+        // CPU is intentional: it avoids competing with Three.js for a WebGL/GPU context.
+        const landmarker = await FaceLandmarker.createFromOptions(vision, {
           baseOptions: {
-            modelAssetPath: modelOptions.baseOptions.modelAssetPath,
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
             delegate: 'CPU'
-          }
+          },
+          runningMode: 'VIDEO',
+          numFaces: 1
         });
-      }
 
-      if (sessionRef.current !== session) {
-        landmarkerRef.current?.close();
-        landmarkerRef.current = null;
-        return;
-      }
+        if (sessionRef.current !== session) {
+          landmarker.close();
+          return;
+        }
 
-      setStarting(false);
-      setStatus('Camera active · face tracking');
-      trackFrame(session);
+        landmarkerRef.current = landmarker;
+        setTrackingAvailable(true);
+        setStatus('Camera active · face tracking');
+        trackFrame(session);
+      } catch (trackingError) {
+        if (sessionRef.current !== session) return;
+        console.error('Face tracker initialization failed:', trackingError);
+        setTrackingAvailable(false);
+        setStatus('Camera active · face tracking unavailable');
+        setError('The camera is working, but the face-tracking model could not load. You can still use the live camera preview.');
+      }
     } catch (err) {
       if (sessionRef.current !== session) return;
 
-      if (stream) stream.getTracks().forEach(track => track.stop());
+      stream?.getTracks().forEach(track => track.stop());
       streamRef.current = null;
-      landmarkerRef.current?.close();
-      landmarkerRef.current = null;
-
-      if (videoRef.current) {
-        videoRef.current.pause();
-        videoRef.current.srcObject = null;
-      }
-
       setEnabled(false);
       setStarting(false);
       setFaceFound(false);
+      setTrackingAvailable(false);
       onFacePose?.(null);
-      setError(err?.message || 'Could not start the camera. Check browser permissions and try again.');
+      setError(err?.message || 'Could not start camera. Check the browser permission.');
       setStatus('Camera unavailable');
     }
   }
@@ -176,7 +164,7 @@ export default function CameraPanel({ onFacePose }) {
 
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      setError('This browser could not create the camera overlay.');
+      setError('Face overlay is unavailable in this browser.');
       return;
     }
 
@@ -188,8 +176,7 @@ export default function CameraPanel({ onFacePose }) {
         return;
       }
 
-      // Keep processing near 20 FPS to reduce heat and load on phones.
-      if (now - lastDetectRef.current < 50) {
+      if (now - lastDetectRef.current < 80) {
         rafRef.current = requestAnimationFrame(run);
         return;
       }
@@ -206,7 +193,7 @@ export default function CameraPanel({ onFacePose }) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         if (landmarks) {
-          setFaceFound(previous => previous ? previous : true);
+          setFaceFound(old => old || true);
 
           const leftEye = landmarks[33];
           const rightEye = landmarks[263];
@@ -215,40 +202,35 @@ export default function CameraPanel({ onFacePose }) {
           const eyeMidY = (leftEye.y + rightEye.y) / 2;
           const eyeWidth = Math.max(Math.abs(rightEye.x - leftEye.x), 0.001);
 
-          const yaw = Math.max(-1, Math.min(1, (nose.x - eyeMidX) / eyeWidth));
-          const pitch = Math.max(-1, Math.min(1, (nose.y - eyeMidY) / eyeWidth));
-          const roll = Math.atan2(
-            rightEye.y - leftEye.y,
-            rightEye.x - leftEye.x
-          );
-
-          onFacePose?.({
+          const pose = {
             x: (0.5 - nose.x) * 2,
             y: (0.5 - nose.y) * 2,
-            yaw,
-            pitch,
-            roll
-          });
+            yaw: Math.max(-1, Math.min(1, (nose.x - eyeMidX) / eyeWidth)),
+            pitch: Math.max(-1, Math.min(1, (nose.y - eyeMidY) / eyeWidth)),
+            roll: Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x)
+          };
+
+          if (now - lastPoseSentRef.current > 90) {
+            lastPoseSentRef.current = now;
+            onFacePose?.(pose);
+          }
 
           ctx.fillStyle = '#ff8af2';
           for (let i = 0; i < landmarks.length; i += 5) {
             const point = landmarks[i];
             ctx.beginPath();
-            ctx.arc(
-              point.x * canvas.width,
-              point.y * canvas.height,
-              2.2,
-              0,
-              Math.PI * 2
-            );
+            ctx.arc(point.x * canvas.width, point.y * canvas.height, 2.2, 0, Math.PI * 2);
             ctx.fill();
           }
         } else {
-          setFaceFound(previous => previous ? false : previous);
-          onFacePose?.(null);
+          setFaceFound(old => old ? false : old);
+          if (now - lastPoseSentRef.current > 250) {
+            lastPoseSentRef.current = now;
+            onFacePose?.(null);
+          }
         }
       } catch (trackingError) {
-        // Keep the camera preview alive if a single tracking frame fails.
+        // A missed frame must never stop the camera preview.
         console.warn('Face tracking frame skipped:', trackingError);
       }
 
@@ -264,17 +246,8 @@ export default function CameraPanel({ onFacePose }) {
       <h3><Camera size={17} /> Camera & face tracking</h3>
 
       <div className={`camera-preview ${enabled ? 'camera-preview-active' : ''}`}>
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          autoPlay
-          className={enabled ? 'visible' : ''}
-        />
-        <canvas
-          ref={canvasRef}
-          className={enabled ? 'visible overlay' : 'overlay'}
-        />
+        <video ref={videoRef} playsInline muted autoPlay className={enabled ? 'visible' : ''} />
+        <canvas ref={canvasRef} className={enabled && trackingAvailable ? 'visible overlay' : 'overlay'} />
 
         {!enabled && (
           <div className="camera-placeholder">
@@ -290,7 +263,7 @@ export default function CameraPanel({ onFacePose }) {
         <ScanFace size={15} />
         <span>{status}</span>
         <b className={faceFound ? 'on' : ''}>
-          {faceFound ? 'FACE FOUND' : enabled ? 'SEARCHING' : 'OFF'}
+          {faceFound ? 'FACE FOUND' : enabled ? (trackingAvailable ? 'SEARCHING' : 'PREVIEW') : 'OFF'}
         </b>
       </div>
 
@@ -304,7 +277,7 @@ export default function CameraPanel({ onFacePose }) {
           : <><Camera size={16} /> Allow camera & start</>}
       </button>
 
-      {error && <p className="camera-error">{error}</p>}
+      {error && <p className="camera-error" role="status">{error}</p>}
 
       <p className="privacy-note">
         <ShieldCheck size={13} />
@@ -312,7 +285,7 @@ export default function CameraPanel({ onFacePose }) {
       </p>
 
       <p className="muted">
-        Keep your face visible in the preview. Head direction controls the 3D avatar; no emotion is inferred.
+        Keep your face visible in the preview. Head direction controls the 3D avatar when tracking is available.
       </p>
     </section>
   );
