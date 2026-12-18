@@ -1,23 +1,17 @@
-# My Baby AI — v0.1.0
-
-A responsive React + Vite interface prototype for the My Baby AI virtual companion concept.
+# My Baby AI — v0.2.0
 
 ## Run locally
-1. Install Node.js (18+ recommended).
-2. In this folder, run `npm install`.
-3. Run `npm run dev`.
-4. Open the local URL printed by Vite.
+1. Install Node.js 18 or newer.
+2. Extract this ZIP.
+3. Open a terminal in the extracted `my-baby-ai-v0.2.0` folder.
+4. Run `npm install`.
+5. Run `npm run dev` and open the local URL shown by Vite.
 
-## Current scope
-- Responsive dark purple dashboard.
-- Navigation, demo mood selector, sample chat, quick reactions.
-- Camera and voice controls are visual demo toggles only.
+## Added in v0.2.0
+- Added Three.js.
+- Replaced the CSS avatar placeholder with a procedural, animated 3D chibi-style companion.
+- Added gentle idle motion, pointer-follow rotation, lighting, facial details, outfit, and a glowing platform.
+- Kept the responsive dashboard, demo chat, mood selector, and navigation.
 
-## Not implemented yet
-- Real 3D model / Three.js scene.
-- Camera permission and motion tracking.
-- Emotion inference.
-- Speech recognition, text-to-speech, or AI backend.
-- Persistent memory or user accounts.
-
-These are intentionally left for later tested increments; no camera or microphone is accessed in this version.
+## Still demo-only
+Camera and microphone controls do not access hardware yet. The mood selector is manual and is not inferred from a person's face. There is no real AI conversation backend, speech system, motion tracking, or persistent memory yet.
