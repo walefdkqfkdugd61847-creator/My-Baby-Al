@@ -28,3 +28,30 @@ button,input{font:inherit}.app-shell{min-height:100vh;display:flex}.sidebar{widt
 
 /* v0.5.0 — live face-to-avatar synchronization */
 .camera-status b.on{color:#69f5b3}
+
+
+/* v0.5.1 — camera preview stability and mobile layering */
+.camera-panel { position: relative; min-width: 0; isolation: isolate; }
+.camera-preview {
+  width: 100%;
+  min-height: 150px;
+  background: #10091a;
+  contain: paint;
+}
+.camera-preview video.visible { display: block; }
+.camera-preview canvas.visible { display: block; }
+.camera-preview .overlay { pointer-events: none; }
+.camera-placeholder { position: relative; z-index: 1; }
+.camera-live { pointer-events: none; }
+.camera-toggle:disabled { opacity: .75; cursor: wait; }
+.camera-error {
+  padding: 9px 10px;
+  border: 1px solid #a94b70;
+  border-radius: 9px;
+  background: #321225;
+  overflow-wrap: anywhere;
+}
+@media(max-width:700px) {
+  .camera-panel { width: 100%; }
+  .camera-preview { min-height: 170px; }
+}
