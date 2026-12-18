@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 export default function Avatar3D({ mood = 'Happy' }) {
-  const host = useRef(null);
+  const host = useRef(null);\n  const moodRef = useRef(mood);\n  useEffect(() => { moodRef.current = mood; }, [mood]);
 
   useEffect(() => {
     const container = host.current;
@@ -107,15 +107,17 @@ export default function Avatar3D({ mood = 'Happy' }) {
 
     // Face: eyes, blush and tiny smile
     const eyeMat = mat(0x32152f, 0.3);
+    const eyes = [];
+    const brows = [];
     for (const x of [-0.22, 0.22]) {
-      sphere(head, eyeMat, [x, -0.04, 0.565], [0.055, 0.085, 0.035], 20);
+      const eye = sphere(head, eyeMat, [x, -0.04, 0.565], [0.055, 0.085, 0.035], 20);
+      eyes.push(eye);
       sphere(head, white, [x - 0.012, -0.005, 0.596], [0.018, 0.025, 0.012], 12);
       sphere(head, mat(0xff91b8), [x * 1.55, -0.2, 0.51], [0.09, 0.045, 0.025], 16);
+      const brow = sphere(head, hair, [x, 0.105, 0.55], [0.075, 0.018, 0.018], 16);
+      brows.push(brow);
     }
-    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 8, 24, Math.PI), mat(0x9c456e));
-    smile.position.set(0, -0.22, 0.59);
-    smile.rotation.z = Math.PI;
-    head.add(smile);
+    const mouth = sphere(head, mat(0x9c456e), [0, -0.22, 0.585], [0.07, 0.018, 0.025], 20);
 
     // Floating heart/crown accent
     const crown = new THREE.Group();
@@ -167,6 +169,21 @@ export default function Avatar3D({ mood = 'Happy' }) {
       group.rotation.y += (pointerX - group.rotation.y) * 0.025;
       head.rotation.z = Math.sin(t * 0.8) * 0.025;
       crown.rotation.y = Math.sin(t) * 0.18;
+
+      // Switch facial features to match the selected demo mood.
+      const currentMood = moodRef.current;
+      const angry = currentMood === 'Angry';
+      const sad = currentMood === 'Sad';
+      const excited = currentMood === 'Excited';
+      const shy = currentMood === 'Shy';
+      eyes.forEach((eye, index) => {
+        eye.scale.y = sad ? 0.11 : (excited ? 0.105 : (angry ? 0.045 : (shy ? 0.06 : 0.085)));
+        eye.position.y = sad ? -0.075 : -0.04;
+        brows[index].rotation.z = angry ? (index === 0 ? -0.35 : 0.35) : (sad ? (index === 0 ? 0.25 : -0.25) : 0);
+        brows[index].position.y = angry ? 0.13 : 0.105;
+      });
+      mouth.scale.set(angry ? 0.055 : (excited ? 0.09 : 0.07), sad ? 0.012 : (excited ? 0.065 : (shy ? 0.012 : 0.025)), 0.025);
+      mouth.position.y = sad ? -0.25 : -0.22;
       renderer.render(scene, camera);
     };
     animate();

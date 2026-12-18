@@ -91,7 +91,7 @@ export default function App() {
           </article>
         </div>
       </section>
-      <footer>MY BABY AI <span>·</span> v0.1.0 <span>·</span> Interface prototype</footer>
+      <footer>MY BABY AI <span>·</span> v0.1.0 <span>·</span> Expression prototype</footer>
     </main>
   </div>;
 }
