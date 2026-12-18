@@ -88,7 +88,7 @@ export default function App() {
           </article>
         </div>
       </section>
-      <footer>MY BABY AI <span>·</span> v0.5.2 <span>·</span> Camera compatibility update</footer>
+      <footer>MY BABY AI <span>·</span> v0.5.3 <span>·</span> Isolated camera startup</footer>
     </main>
   </div>;
 }

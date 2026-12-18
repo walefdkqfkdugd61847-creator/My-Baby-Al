@@ -66,3 +66,16 @@ button,input{font:inherit}.app-shell{min-height:100vh;display:flex}.sidebar{widt
 .camera-preview canvas { z-index: 2; }
 .camera-preview .camera-live { z-index: 3; }
 .camera-error { overflow-wrap: anywhere; }
+
+
+/* v0.5.3 — camera preview and tracker have separate controls */
+.camera-controls { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.camera-controls .camera-toggle { width: 100%; justify-content: center; }
+.tracking-toggle { background: linear-gradient(135deg,#51246f,#8d3e9f); }
+.camera-preview { position: relative; isolation: isolate; }
+.camera-preview video.visible { display: block !important; z-index: 1; }
+.camera-preview canvas.visible { display: block !important; z-index: 2; }
+.camera-preview .camera-live { z-index: 3; }
+.camera-preview video { background: #10091a; }
+.camera-panel { min-width: 0; }
+.camera-error { overflow-wrap: anywhere; }
