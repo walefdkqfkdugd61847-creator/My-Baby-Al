@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FilesetResolver, FaceLandmarker } from '@mediapipe/tasks-vision';
 import { Camera, CameraOff, ScanFace, ShieldCheck } from 'lucide-react';
 
-export default function CameraPanel() {
+export default function CameraPanel({ onFacePose }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
@@ -26,6 +26,7 @@ export default function CameraPanel() {
     landmarkerRef.current = null;
     setEnabled(false);
     setFaceFound(false);
+    onFacePose?.(null);
     setStatus('Camera is off');
   }
 
@@ -85,6 +86,24 @@ export default function CameraPanel() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (landmarks) {
         setFaceFound(true);
+        // Approximate normalized head direction from stable facial landmarks.
+        // This is a motion cue, not an emotion or identity estimate.
+        const leftEye = landmarks[33];
+        const rightEye = landmarks[263];
+        const nose = landmarks[1];
+        const eyeMidX = (leftEye.x + rightEye.x) / 2;
+        const eyeMidY = (leftEye.y + rightEye.y) / 2;
+        const eyeWidth = Math.max(Math.abs(rightEye.x - leftEye.x), 0.001);
+        const yaw = Math.max(-1, Math.min(1, (nose.x - eyeMidX) / eyeWidth));
+        const pitch = Math.max(-1, Math.min(1, (nose.y - eyeMidY) / eyeWidth));
+        const roll = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x);
+        onFacePose?.({
+          x: (0.5 - nose.x) * 2,
+          y: (0.5 - nose.y) * 2,
+          yaw,
+          pitch,
+          roll
+        });
         ctx.fillStyle = '#ff8af2';
         for (let i = 0; i < landmarks.length; i += 5) {
           const point = landmarks[i];
@@ -94,6 +113,7 @@ export default function CameraPanel() {
         }
       } else {
         setFaceFound(false);
+        onFacePose?.(null);
       }
       rafRef.current = requestAnimationFrame(run);
     };
@@ -114,6 +134,6 @@ export default function CameraPanel() {
     </button>
     {error && <p className="camera-error">{error}</p>}
     <p className="privacy-note"><ShieldCheck size={13}/> Camera runs only after permission; video is processed in this browser and is not uploaded by this feature.</p>
-    <p className="muted">Face landmarks detect position only; they do not determine feelings.</p>
+    <p className="muted">When a face is visible, its approximate head direction drives the 3D avatar. No emotion is inferred.</p>
   </section>;
 }

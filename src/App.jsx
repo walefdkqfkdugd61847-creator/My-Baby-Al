@@ -19,6 +19,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
+  const [facePose, setFacePose] = useState(null);
 
   const nav = [
     [Home, 'Home'], [MessageCircle, 'Chat'], [Smile, 'Emotions'], [Box, '3D Avatar'],
@@ -60,13 +61,13 @@ export default function App() {
             <h3><Sparkles size={17}/> Try a reaction</h3>
             <div className="mood-grid">{moods.map(item => <button key={item.name} className="mood-choice" onClick={() => setMood(item)}><span>{item.emoji}</span>{item.name}</button>)}</div>
           </article>
-          <CameraPanel />
+          <CameraPanel onFacePose={setFacePose} />
         </div>
 
         <section className="stage">
           <div className="stage-glow"/>
           <div className="floating-heart heart-one">♥</div><div className="floating-heart heart-two">♡</div>
-          <Avatar3D mood={mood.name} />
+          <Avatar3D mood={mood.name} facePose={facePose} />
           <div className="stage-caption"><b>My Baby AI</b><span>{mood.emoji} {mood.name} · Demo avatar</span></div>
           <div className="stage-actions"><button onClick={() => setVoiceOn(!voiceOn)}><Mic/>{voiceOn ? 'Voice on' : 'Talk to her'}</button><button onClick={() => setMood(moods[3])}><Gift/> Surprise</button></div>
         </section>

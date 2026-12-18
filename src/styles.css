@@ -25,3 +25,6 @@ button,input{font:inherit}.app-shell{min-height:100vh;display:flex}.sidebar{widt
 .camera-status{display:flex;align-items:center;gap:7px;margin:10px 0;color:#cdb7dc;font-size:10px}.camera-status svg{color:#e18bff}.camera-status b{margin-left:auto;color:#9e8cad;font-size:8px;letter-spacing:.5px}.camera-status b.on{width:auto;height:auto;background:transparent;color:#69f5b3;margin:0}
 .camera-toggle{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid #a34cda;background:linear-gradient(100deg,#7020a8,#3c155b);color:white;font-size:10px;cursor:pointer}
 .camera-error{color:#ff9cae;font-size:10px;line-height:1.4}.privacy-note{display:flex;gap:5px;align-items:flex-start;color:#a9d8c0;font-size:9px;line-height:1.4;margin:10px 0 5px}.privacy-note svg{flex-shrink:0}
+
+/* v0.5.0 — live face-to-avatar synchronization */
+.camera-status b.on{color:#69f5b3}
