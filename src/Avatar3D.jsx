@@ -2,7 +2,12 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 export default function Avatar3D({ mood = 'Happy' }) {
-  const host = useRef(null);\n  const moodRef = useRef(mood);\n  useEffect(() => { moodRef.current = mood; }, [mood]);
+  const host = useRef(null);
+const moodRef = useRef(mood);
+
+useEffect(() => {
+  moodRef.current = mood;
+}, [mood]);
 
   useEffect(() => {
     const container = host.current;
