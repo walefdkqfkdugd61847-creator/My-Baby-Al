@@ -1,7 +1,7 @@
 {
   "name": "my-baby-ai",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,7 @@
     "react-dom": "latest",
     "lucide-react": "latest",
     "three": "latest",
-    "@mediapipe/tasks-vision": "latest"
+    "@mediapipe/tasks-vision": "0.10.14"
   },
   "devDependencies": {}
 }
