@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Avatar3D from './Avatar3D.jsx';
 import { Home, MessageCircle, Smile, Box, Settings, Brain, Info, Camera, Mic, Volume2, Gift, Heart, Send, Sparkles, Menu } from 'lucide-react';
 
 const moods = [
@@ -69,11 +70,7 @@ export default function App() {
         <section className="stage">
           <div className="stage-glow"/>
           <div className="floating-heart heart-one">♥</div><div className="floating-heart heart-two">♡</div>
-          <div className="avatar-stage" aria-label="3D companion placeholder">
-            <div className="avatar-hair">◡</div><div className="avatar-face"><span>⌒</span><b>ᴗ</b><span>⌒</span></div>
-            <div className="avatar-body"><div className="crown">♕</div><div className="hoodie">♡</div></div>
-            <div className="avatar-feet"><span/><span/></div>
-          </div>
+          <Avatar3D mood={mood.name} />
           <div className="stage-caption"><b>My Baby AI</b><span>{mood.emoji} {mood.name} · Demo avatar</span></div>
           <div className="stage-actions"><button onClick={() => setVoiceOn(!voiceOn)}><Mic/>{voiceOn ? 'Voice on' : 'Talk to her'}</button><button onClick={() => setMood(moods[3])}><Gift/> Surprise</button></div>
         </section>
